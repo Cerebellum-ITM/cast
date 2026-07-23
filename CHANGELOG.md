@@ -8,6 +8,17 @@ Each entry is keyed by the value of `version.Current`
 (`internal/version/version.go`) at the time the change shipped. Newest
 versions on top.
 
+## [Unreleased]
+
+### Fixed
+
+- Fixed the execution queue silently dropping commands enqueued after `q` was
+  pressed mid-run. The quit sentinel was stored as a real slot at the position
+  where `q` was pressed, so a command added afterwards landed *behind* it and
+  never ran, even though the sidebar rendered `quit` last. New steps are now
+  inserted before a trailing quit sentinel, keeping the internal order in sync
+  with the display.
+
 ## [0.28.0] – 2026-06-29
 
 ### Changed

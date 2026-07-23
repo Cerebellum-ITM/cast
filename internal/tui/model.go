@@ -2838,7 +2838,16 @@ func (m Model) dispatchCommand(cmdMeta source.Command, extraVars []string) (tea.
 
 // enqueueCommand appends name to the active chain. Called when the user
 // presses a shortcut (or Enter) while another command is still running.
+//
+// If a quit sentinel is already queued (the user pressed q mid-run), the new
+// step is inserted *before* it so the sentinel stays strictly last. Otherwise
+// advanceChain would halt at the sentinel's slot and silently drop any command
+// enqueued afterwards, even though the sidebar always renders quit at the end.
 func (m *Model) enqueueCommand(name string) {
+	if n := len(m.chainCommands); n > 0 && m.chainCommands[n-1] == quitSentinel {
+		m.chainCommands = append(m.chainCommands[:n-1], name, quitSentinel)
+		return
+	}
 	m.chainCommands = append(m.chainCommands, name)
 }
 
